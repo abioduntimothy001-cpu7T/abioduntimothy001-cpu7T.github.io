@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberFix AI - Website Security Checker</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:white}
+header{padding:25px 20px;text-align:center;background:#121b32}
+h1{color:#35d0a0}
+main{max-width:650px;margin:35px auto;padding:20px}
+.card{background:#17233d;padding:25px;border-radius:15px}
+input{width:100%;padding:15px;margin:15px 0;border-radius:8px;border:1px solid #52617d;background:#0b1020;color:white;font-size:16px}
+button{width:100%;padding:15px;background:#16b98b;color:#07151a;border:0;border-radius:8px;font-size:17px;font-weight:bold}
+button:disabled{opacity:.5}
+#results{margin-top:20px;line-height:1.8;overflow-wrap:anywhere}
+footer{text-align:center;color:#8996aa;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>🛡️ CyberFix AI</h1>
+<p>Website Security Checker</p>
+</header>
+<main>
+<div class="card">
+<h2>Scan a Website</h2>
+<p>Enter a website URL you own or have permission to test.</p>
+<input id="url" type="url" placeholder="https://example.com">
+<button id="scan" onclick="scanSite()">Check Website</button>
+<div id="results"></div>
+</div>
+</main>
+<footer>CyberFix AI MVP · Security Awareness Tool</footer>
+<script>
+async function scanSite(){
+const input=document.getElementById("url");
+const result=document.getElementById("results");
+const button=document.getElementById("scan");
+let url;
+try{
+url=new URL(input.value);
+if(url.protocol!=="https:")throw Error();
+}catch(e){
+result.textContent="Please enter a valid HTTPS website address.";
+return;
+}
+button.disabled=true;
+result.textContent="Checking website...";
+try{
+const response=await fetch(url.href,{mode:"no-cors"});
+result.textContent="The browser cannot read this website's security headers directly. This basic checker cannot confirm its security. Use an authorized server-side scanner for a full assessment.";
+}catch(e){
+result.textContent="The browser could not complete the check. This does not prove the website is unsafe.";
+}
+button.disabled=false;
+}
+</script>
+</body>
+</html>
