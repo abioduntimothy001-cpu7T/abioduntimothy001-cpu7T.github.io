@@ -1,217 +1,357 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CyberFix AI - Website Security Checker</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:white}
-header{padding:25px 20px;text-align:center;background:#121b32}
-h1{color:#35d0a0}
-main{max-width:650px;margin:35px auto;padding:20px}
-.card{background:#17233d;padding:25px;border-radius:15px}
-input{width:100%;padding:15px;margin:15px 0;border-radius:8px;border:1px solid #52617d;background:#0b1020;color:white;font-size:16px}
-button{width:100%;padding:15px;background:#16b98b;color:#07151a;border:0;border-radius:8px;font-size:17px;font-weight:bold}
-button:disabled{opacity:.5}
-#results{margin-top:20px;line-height:1.8;overflow-wrap:anywhere}
-footer{text-align:center;color:#8996aa;padding:25px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>CyberFix AI | Website Security Checker</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1020;
+      color: #f1f5f9;
+    }
+
+    header {
+      background: #111b32;
+      padding: 35px 15px;
+      text-align: center;
+    }
+
+    header h1 {
+      color: #35d0a0;
+      font-size: 38px;
+      margin: 0 0 15px;
+    }
+
+    header p {
+      font-size: 19px;
+      margin: 0;
+    }
+
+    main {
+      max-width: 750px;
+      margin: 35px auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: #17233d;
+      padding: 25px;
+      border-radius: 18px;
+      margin-bottom: 25px;
+    }
+
+    h2 { margin-top: 0; }
+
+    input {
+      width: 100%;
+      padding: 17px;
+      margin: 15px 0;
+      background: #0b1020;
+      border: 2px solid #52627e;
+      border-radius: 10px;
+      color: white;
+      font-size: 17px;
+    }
+
+    button {
+      width: 100%;
+      padding: 17px;
+      background: #16b98c;
+      color: #061b19;
+      border: 0;
+      border-radius: 10px;
+      font-size: 19px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    #results {
+      margin-top: 25px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .report-header {
+      background: #101c32;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    .score {
+      font-size: 46px;
+      font-weight: bold;
+      color: #35d0a0;
+      margin: 10px 0;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .stat {
+      flex: 1;
+      min-width: 0;
+      padding: 15px 8px;
+      background: #101c32;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 25px;
+    }
+
+    .pass { color: #35d0a0; }
+    .fail { color: #ff6868; }
+
+    .check-card {
+      background: #101c32;
+      padding: 17px;
+      margin: 12px 0;
+      border-radius: 10px;
+      border-left: 4px solid #64748b;
+    }
+
+    .check-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .check-card p { color: #cbd5e1; }
+    .check-card small { color: #94a3b8; }
+
+    .error {
+      background: #3b1720;
+      color: #ffb4b4;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .success-message {
+      color: #35d0a0;
+    }
+
+    footer {
+      text-align: center;
+      color: #8996aa;
+      padding: 35px 15px;
+    }
+
+    @media (max-width: 480px) {
+      header h1 { font-size: 30px; }
+      main { padding: 14px; }
+      .card { padding: 20px; }
+      .stats { gap: 6px; }
+      .stat { padding: 12px 4px; }
+      .stat strong { font-size: 21px; }
+    }
+  </style>
 </head>
+
 <body>
+
 <header>
-<h1>🛡️ CyberFix AI</h1>
-<p>Website Security Checker</p>
+  <h1>🛡️ CyberFix AI</h1>
+  <p>Website Security Checker</p>
 </header>
+
 <main>
-<div class="card">
-<h2>Scan a Website</h2>
-<p>Enter a website URL you own or have permission to test.</p>
-<input id="url" type="url" placeholder="https://example.com">
-<button id="scan" onclick="scanSite()">Check Website</button>
-<div id="results"></div>
-</div>
+  <section class="card">
+    <h2>Scan a Website</h2>
+    <p>Enter a website URL you own or have permission to test.</p>
+
+    <form id="scanForm">
+      <input
+        id="url"
+        type="url"
+        placeholder="https://example.com"
+        autocomplete="url"
+        required
+      >
+
+      <button id="scan" type="submit">
+        Check Website
+      </button>
+    </form>
+
+    <div id="results" aria-live="polite"></div>
+  </section>
 </main>
-<footer>CyberFix AI MVP · Security Awareness Tool</footer>
+
+<footer>
+  CyberFix AI · Website Security Awareness Tool
+  <p>Basic HTTP security checks, not a complete penetration test.</p>
+</footer>
+
 <script>
+"use strict";
 
-const API_BASE = "https://cyberfix-ai-api.abioduntimothy001.workers.dev";
+// Your existing Cloudflare API
+const API_BASE =
+  "https://cyberfix-ai-api.abioduntimothy001.workers.dev";
 
-async function scanSite() {
-    const input = document.getElementById("url");
-    const result = document.getElementById("results");
-    const button = document.getElementById("scan");
+const form = document.getElementById("scanForm");
+const input = document.getElementById("url");
+const button = document.getElementById("scan");
+const results = document.getElementById("results");
 
-    let url;
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
 
-    try {
-        url = new URL(input.value.trim());
+function showError(message) {
+  results.innerHTML =
+    '<div class="error">' + escapeHTML(message) + '</div>';
+}
 
-        if (url.protocol !== "https:") {
-            throw new Error("HTTPS websites only.");
-        }
-    } catch (error) {
-        result.textContent = "Please enter a valid HTTPS website URL.";
-        return;
-    }
+function showReport(data) {
+  const checks = Array.isArray(data.checks) ? data.checks : [];
 
-    button.disabled = true;
-    result.textContent = "Scanning website...";
+  if (checks.length === 0) {
+    showError(data.error || "The API returned no security checks.");
+    return;
+  }
 
-    try {
-        const response = await fetch(`${API_BASE}/scan`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                url: url.href
-            })
-        });
+  const passed = checks.filter(check => Boolean(check.passed)).length;
+  const failed = checks.length - passed;
+  const score = Math.round((passed / checks.length) * 100);
 
-        const data = await response.json();
+  const checkCards = checks.map(check => {
+    const ok = Boolean(check.passed);
+    const severity = String(check.severity || "Information");
 
-        if (!response.ok) {
-            throw new Error(data.error || "Scan failed.");
-        }
-
-const checks = Array.isArray(data.checks) ? data.checks : [];
-const total = Number(data.summary?.totalChecks ?? checks.length);
-const passed = Number(data.summary?.passed ?? checks.filter(c => c.passed).length);
-const failed = Number(data.summary?.failed ?? Math.max(0, total - passed));
-const score = total > 0 ? Math.round((passed / total) * 100) : 0;
-
-const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;"
-})[char]);
-
-const checkCards = checks.map(check => {
-  const ok = Boolean(check.passed);
-  const severity = String(check.severity || "info").toLowerCase();
-
-  return `
-    <div class="check-card">
-      <div class="check-heading">
-        <strong>${safe(check.name)}</strong>
-        <span class="${ok ? "pass" : "fail"}">
-          ${ok ? "PASSED" : "FAILED"}
-        </span>
+    return `
+      <div class="check-card">
+        <div class="check-heading">
+          <strong>${escapeHTML(check.name || "Security check")}</strong>
+          <span class="${ok ? "pass" : "fail"}">
+            ${ok ? "PASSED" : "FAILED"}
+          </span>
+        </div>
+        <p>${escapeHTML(check.detail || "No additional details provided.")}</p>
+        <small>Severity: ${escapeHTML(severity.toUpperCase())}</small>
       </div>
-      <p>${safe(check.detail)}</p>
-      <small>Severity: ${safe(severity.toUpperCase())}</small>
+    `;
+  }).join("");
+
+  results.innerHTML = `
+    <section class="report-header">
+      <h2>🛡️ Security Scan Report</h2>
+      <div class="score">${score}%</div>
+      <p>Security checks passed</p>
+      <p>Target: ${escapeHTML(data.target || input.value)}</p>
+      <p>HTTP Status: ${escapeHTML(data.httpStatus ?? "Not provided")}</p>
+      <p>Scan date: ${escapeHTML(data.scanDate || new Date().toLocaleString())}</p>
+    </section>
+
+    <div class="stats">
+      <div class="stat">
+        <strong>${checks.length}</strong>
+        <small>Total checks</small>
+      </div>
+      <div class="stat">
+        <strong class="pass">${passed}</strong>
+        <small>Passed</small>
+      </div>
+      <div class="stat">
+        <strong class="fail">${failed}</strong>
+        <small>Failed</small>
+      </div>
     </div>
+
+    <h2>Detailed Security Results</h2>
+    ${checkCards}
+
+    <p class="success-message">
+      Scan completed. Review failed checks and apply the recommended fixes.
+    </p>
   `;
-}).join("");
+}
 
-result.innerHTML = `
-<style>
-.security-report {
-  color: #f1f5f9;
-  font-family: Arial, sans-serif;
-}
-.report-header {
-  padding: 20px;
-  background: #101c32;
-  border-radius: 14px;
-  margin-top: 20px;
-}
-.score {
-  font-size: 48px;
-  font-weight: bold;
-  color: #35d0a0;
-  margin: 12px 0;
-}
-.stats {
-  display: flex;
-  gap: 10px;
-  margin: 15px 0;
-}
-.stat {
-  flex: 1;
-  padding: 15px 8px;
-  background: #101c32;
-  border-radius: 10px;
-  text-align: center;
-}
-.stat strong {
-  display: block;
-  font-size: 25px;
-}
-.pass { color: #35d0a0; }
-.fail { color: #ff6868; }
-.check-card {
-  background: #101c32;
-  padding: 17px;
-  margin: 12px 0;
-  border-radius: 10px;
-  border-left: 4px solid #64748b;
-}
-.check-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-}
-.check-card p {
-  color: #cbd5e1;
-  line-height: 1.5;
-}
-.check-card small {
-  color: #94a3b8;
-}
-.report-title {
-  font-size: 22px;
-  margin-top: 25px;
-}
-</style>
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
 
-<div class="security-report">
-  <div class="report-header">
-    <h2>🛡️ Security Scan Report</h2>
-    <div class="score">${score}%</div>
-    <p>Security checks passed</p>
-    <p>Target: ${safe(data.target)}</p>
-    <p>HTTP Status: ${safe(data.httpStatus)}</p>
-    <p>Scan date: ${safe(data.scanDate)}</p>
-  </div>
+  let target;
 
-  <div class="stats">
-    <div class="stat">
-      <strong>${total}</strong>
-      <small>Total checks</small>
-    </div>
-    <div class="stat">
-      <strong class="pass">${passed}</strong>
-      <small>Passed</small>
-    </div>
-    <div class="stat">
-      <strong class="fail">${failed}</strong>
-      <small>Failed</small>
-    </div>
-  </div>
+  try {
+    target = new URL(input.value.trim());
 
-  <h3 class="report-title">Detailed Security Results</h3>
-
-  ${checkCards || "<p>No individual checks were returned.</p>"}
-
-  <p style="color:#94a3b8;font-size:12px;margin-top:20px">
-    CyberFix AI MVP · Basic HTTP security-header assessment.
-    This is not a complete penetration test.
-  </p>
-</div>
-
-
-    } catch (error) {
-        result.textContent = "Error: " + error.message;
-    } finally {
-        button.disabled = false;
+    if (target.protocol !== "https:") {
+      throw new Error("Please enter an HTTPS website address.");
     }
-}
 
+    if (!target.hostname || target.username || target.password) {
+      throw new Error("Please enter a valid website address.");
+    }
+
+  } catch (error) {
+    showError(error.message || "Please enter a valid HTTPS URL.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Scanning...";
+  results.textContent = "Connecting to CyberFix AI security API...";
+
+  try {
+    const response = await fetch(`${API_BASE}/scan`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        url: target.href
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || `Server returned HTTP ${response.status}`
+      );
+    }
+
+    showReport(data);
+
+  } catch (error) {
+    console.error("CyberFix AI scan error:", error);
+
+    showError(
+      "Scan failed: " + (error.message ||
+      "Unable to contact the security API.") +
+      " Check your connection and try again."
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Check Website";
+  }
+});
 </script>
+
 </body>
 </html>
