@@ -76,7 +76,134 @@ async function scanSite() {
             throw new Error(data.error || "Scan failed.");
         }
 
-        result.textContent = JSON.stringify(data, null, 2);
+const checks = Array.isArray(data.checks) ? data.checks : [];
+const total = Number(data.summary?.totalChecks ?? checks.length);
+const passed = Number(data.summary?.passed ?? checks.filter(c => c.passed).length);
+const failed = Number(data.summary?.failed ?? Math.max(0, total - passed));
+const score = total > 0 ? Math.round((passed / total) * 100) : 0;
+
+const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+})[char]);
+
+const checkCards = checks.map(check => {
+  const ok = Boolean(check.passed);
+  const severity = String(check.severity || "info").toLowerCase();
+
+  return `
+    <div class="check-card">
+      <div class="check-heading">
+        <strong>${safe(check.name)}</strong>
+        <span class="${ok ? "pass" : "fail"}">
+          ${ok ? "PASSED" : "FAILED"}
+        </span>
+      </div>
+      <p>${safe(check.detail)}</p>
+      <small>Severity: ${safe(severity.toUpperCase())}</small>
+    </div>
+  `;
+}).join("");
+
+result.innerHTML = `
+<style>
+.security-report {
+  color: #f1f5f9;
+  font-family: Arial, sans-serif;
+}
+.report-header {
+  padding: 20px;
+  background: #101c32;
+  border-radius: 14px;
+  margin-top: 20px;
+}
+.score {
+  font-size: 48px;
+  font-weight: bold;
+  color: #35d0a0;
+  margin: 12px 0;
+}
+.stats {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+}
+.stat {
+  flex: 1;
+  padding: 15px 8px;
+  background: #101c32;
+  border-radius: 10px;
+  text-align: center;
+}
+.stat strong {
+  display: block;
+  font-size: 25px;
+}
+.pass { color: #35d0a0; }
+.fail { color: #ff6868; }
+.check-card {
+  background: #101c32;
+  padding: 17px;
+  margin: 12px 0;
+  border-radius: 10px;
+  border-left: 4px solid #64748b;
+}
+.check-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.check-card p {
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+.check-card small {
+  color: #94a3b8;
+}
+.report-title {
+  font-size: 22px;
+  margin-top: 25px;
+}
+</style>
+
+<div class="security-report">
+  <div class="report-header">
+    <h2>🛡️ Security Scan Report</h2>
+    <div class="score">${score}%</div>
+    <p>Security checks passed</p>
+    <p>Target: ${safe(data.target)}</p>
+    <p>HTTP Status: ${safe(data.httpStatus)}</p>
+    <p>Scan date: ${safe(data.scanDate)}</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <strong>${total}</strong>
+      <small>Total checks</small>
+    </div>
+    <div class="stat">
+      <strong class="pass">${passed}</strong>
+      <small>Passed</small>
+    </div>
+    <div class="stat">
+      <strong class="fail">${failed}</strong>
+      <small>Failed</small>
+    </div>
+  </div>
+
+  <h3 class="report-title">Detailed Security Results</h3>
+
+  ${checkCards || "<p>No individual checks were returned.</p>"}
+
+  <p style="color:#94a3b8;font-size:12px;margin-top:20px">
+    CyberFix AI MVP · Basic HTTP security-header assessment.
+    This is not a complete penetration test.
+  </p>
+</div>
+
 
     } catch (error) {
         result.textContent = "Error: " + error.message;
